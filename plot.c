@@ -41,7 +41,7 @@ void Plot_TMPS()
 
 void Plot_ADC_TMPS()
 {
-    printf("inside the plot adc tmps\n");
+
     // int i;
     // for (i = 0; i < iterator; i++)
     // {
@@ -123,7 +123,7 @@ void Plot_Update(double_t y0_new, double_t y1_new, double_t timeADC, double_t ti
 
             iterator = N_DATA;
         }
-        printf("ndata\n");
+        // printf("ndata\n");
     }
     else if (iterator < N_DATA - 1)
     {
@@ -133,7 +133,7 @@ void Plot_Update(double_t y0_new, double_t y1_new, double_t timeADC, double_t ti
         X1_Data[iterator] = timeADC;
         X2_Data[iterator] = timeTMPS;
         iterator++;
-        printf("kval %d\n", iterator);
+        // printf("kval %d\n", iterator);
     }
 }
 void graph_selection(int sensor)
@@ -161,12 +161,11 @@ void graph_selection(int sensor)
 void PrintText(char *msg, int textStyle, int sensorType)
 {
     GtkTextIter istart, iend;
-
     switch (textStyle)
     {
     case LOG_TEXT:
-        printf("test text\n");
-        printf("text buffer is initiliazed\n");
+        // printf("test text\n");
+        // printf("text buffer is initiliazed\n");
         if (sensorType == ADC)
         {
             if (GTK_IS_TEXT_VIEW(textview1) && gtk_widget_get_realized(GTK_WIDGET(textview1)))
@@ -277,23 +276,21 @@ gboolean PeriodicThread(int *is_connected)
     int cnt = 0;
 
     // initialize the client data
-    // Clnt_Data.cmd = CMD_SEND;
-    // Clnt_Data.param[ADC] = 1;
-    // Clnt_Data.param[TMPS] = 1;
+    Clnt_Data.cmd = CMD_SEND;
+    Clnt_Data.param[ADC] = 1;
+    Clnt_Data.param[TMPS] = 1;
 
     while (1)
     {
         while (Server_Connected != 0 && start_stop == 1)
         {
-            Clnt_Data.cmd = CMD_SEND;
-            Clnt_Data.param[ADC] = 1;
-            Clnt_Data.param[TMPS] = 1;
-            printf("%d test text before\n", Clnt_Data.cmd);
+            
+            // printf("%d test text before\n", Clnt_Data.cmd);
             pthread_mutex_lock(&ui_mutex);
             // write logic
             cnt = write(clientSocket, &Clnt_Data, sizeof(Clnt_Send_struct));
 
-            printf("%d test text after\n", Clnt_Data.cmd);
+            // printf("%d test text after\n", Clnt_Data.cmd);
             if (cnt < 0)
             {
                 printf("write failed %d\n", cnt);
@@ -303,17 +300,17 @@ gboolean PeriodicThread(int *is_connected)
             {
                 printf("disable is written\n");
             }
-            // usleep(100000); // delay is the main thing here which we need to solve
+
             bzero(&Meas_Data, sizeof(Srv_Send_struct));
             cnt = read(clientSocket, &Meas_Data, sizeof(Srv_Send_struct));
-            printf("%d %d after first read\n", Meas_Data.msg_type, cnt);
+            // printf("%d %d after first read\n", Meas_Data.msg_type, cnt);
 
             if (Meas_Data.msg_type == MSGTYP_ACK)
             {
-                printf("acknowledment received\n");
+                // printf("acknowledment received\n");
                 bzero(&Meas_Data, sizeof(Srv_Send_struct));
                 cnt = read(clientSocket, &Meas_Data, sizeof(Srv_Send_struct));
-                printf("%d %d after acknowledge read\n", Meas_Data.msg_type, cnt);
+                // printf("%d %d after acknowledge read\n", Meas_Data.msg_type, cnt);
 
                 if (Meas_Data.msg_type == MSGTYP_DATA)
                 {
@@ -321,7 +318,7 @@ gboolean PeriodicThread(int *is_connected)
                     char sbuf2[128];
                     double_t timeADC = 0.0;
                     double_t timeTMPS = 0.0;
-                    printf("test text 4 %d \n", Meas_Data.nsamples);
+                    // printf("test text 4 %d \n", Meas_Data.nsamples);
                     for (k = 0; k < Meas_Data.nsamples; k++)
                     {
 
@@ -329,15 +326,15 @@ gboolean PeriodicThread(int *is_connected)
                         // seperating the adc data and tmps data
                         if (Meas_Data.sid[k] == 0 || Meas_Data.sid[k] == 1)
                         {
-                            printf("received data adc\n");
+                            // printf("received data adc\n");
                             sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
                             y0_new = Meas_Data.sval[k] / 100.0; // ADC
                             timeADC = Meas_Data.stime[k] / 1000.0;
                             timeTMPS = timeADC;
                             if (iteration % 50 == 0)
                             {
-                                printf("printdataadc %d \n", printDataIndexADC);
-                                PrintText(sbuf1, LOG_TEXT, ADC);
+                                // printf("printdataadc %d \n", printDataIndexADC);
+                                // PrintText(sbuf1, LOG_TEXT, ADC);
                                 printDataIndexADC++;
                             }
                             iteration++;
@@ -345,15 +342,15 @@ gboolean PeriodicThread(int *is_connected)
                         else if (Meas_Data.sid[k] == 2)
                         {
                             sprintf(sbuf2, " %d: tmps time(ms) = %.3f  value = %1.2f\n", printDataIndexTMPS, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 1000.0);
-                            printf("received data tmps\n");
+                            // printf("received data tmps\n");
                             y1_new = Meas_Data.sval[k] / 1000.0; // RTC
                             timeTMPS = Meas_Data.stime[k] / 1000.0;
-                            PrintText(sbuf2, LOG_TEXT, TMPS);
+                            // PrintText(sbuf2, LOG_TEXT, TMPS);
                             printDataIndexTMPS++;
                         }
 
                         // Print_Received_Data(&Meas_Data);
-                        printf("printing k %d \n", k);
+                        // printf("printing k %d \n", k);
                         AutoScroll();
                         Plot_Update(y0_new, y1_new, timeADC, timeTMPS);
 
@@ -362,7 +359,7 @@ gboolean PeriodicThread(int *is_connected)
                             if (Clnt_Data.param[ADC] == 1 && Clnt_Data.param[TMPS] == 1)
                             {
 
-                                printf("graph selection %d\n", k);
+                                // printf("graph selection %d\n", k);
                                 graph_selection(ADC01TMPS_ID);
                             }
                             else if (Clnt_Data.param[ADC] == 1 && Clnt_Data.param[TMPS] == 0)
