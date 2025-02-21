@@ -1,5 +1,4 @@
 #!/bin/bash
 
 gcc gui.c main.c plot.c tcpmessage.c handler.c -lslope -lm -o main `pkg-config --cflags --libs gtk+-3.0`
-rm -f out.txt
-./main > out.txt
+./main 

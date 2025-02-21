@@ -2,6 +2,7 @@
 
 static int printDataIndexADC = 1;
 static int printDataIndexTMPS = 1;
+static int iteration = 1;
 volatile static int command;
 int start_stop = 0;
 int clear_screen = 0;
@@ -41,11 +42,11 @@ void Plot_TMPS()
 void Plot_ADC_TMPS()
 {
     printf("inside the plot adc tmps\n");
-    int i;
-    for (i = 0; i < iterator; i++)
-    {
-        printf("%.3f %.3f %.3f %.3f\n", X1_Data[i], Y1_Data[i], X2_Data[i], Y2_Data[i]);
-    }
+    // int i;
+    // for (i = 0; i < iterator; i++)
+    // {
+    //     printf("%.3f %.3f %.3f %.3f\n", X1_Data[i], Y1_Data[i], X2_Data[i], Y2_Data[i]);
+    // }
 
     slope_xyseries_set_data((SlopeXySeries *)series1, X1_Data, Y1_Data, iterator);
 
@@ -333,12 +334,13 @@ gboolean PeriodicThread(int *is_connected)
                             y0_new = Meas_Data.sval[k] / 100.0; // ADC
                             timeADC = Meas_Data.stime[k] / 1000.0;
                             timeTMPS = timeADC;
-                            if (printDataIndexADC % 50 == 0)
+                            if (iteration % 50 == 0)
                             {
                                 printf("printdataadc %d \n", printDataIndexADC);
                                 PrintText(sbuf1, LOG_TEXT, ADC);
+                                printDataIndexADC++;
                             }
-                            printDataIndexADC++;
+                            iteration++;
                         }
                         else if (Meas_Data.sid[k] == 2)
                         {
@@ -437,7 +439,7 @@ void cmd_callback(GtkWidget *widget,
         {
             if (lenCmd_String == 4)
             {
-                strcpy(Server_Name, "172.20.48.229"); // local server // later change it to actual server address
+                strcpy(Server_Name, "172.20.48.210"); // local server // later change it to actual server address
             }
             else if (lenCmd_String > 11)
             {
