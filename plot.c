@@ -66,16 +66,22 @@ void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
     {
         slope_xyseries_set_data((SlopeXySeries *)adcSeries, timeADCData, valADCData, iterator);
         time = timeADC;
+        slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
+        printf("adc in graph\n");
     }
     if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
     {
         slope_xyseries_set_data((SlopeXySeries *)tmpsSeries, timeTMPSData, valTMPSData, iterator);
         time = timeTMPS;
+        printf("tmps in graph\n");
+        if (sensor_status[ADC1_SENSOR_ID] == DEACTIVE)
+        {
+            slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 15);
+        }
     }
 
     slope_xyscale_set_x_range((SlopeXyScale *)scale1, time - 1.5, time + 0.5);
 
-    slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
     if (sensor_status[ADC0_SENSOR_ID] == ACTIVE || sensor_status[ADC1_SENSOR_ID] == ACTIVE || sensor_status[TMPS_SENSOR_ID] == ACTIVE)
     {
         slope_view_redraw(SLOPE_VIEW(view));
@@ -85,9 +91,13 @@ void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
 void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t timeTMPS)
 {
     int k;
-    // if (iterator >= N_DATA - 1)
+    // int i;
+    // for (i = 0; i < iterator; i++)
+    // {
+    //     printf(" adc %f timeadc %f tmps %f timetmps %f\n", valADCData[i], timeADCData[i], valTMPSData[i], timeTMPSData[i]);
+    // }
 
-    if (1)
+    if (iterator >= N_DATA - 1)
     {
         for (k = 0; k < N_DATA - 1; k++)
         {
@@ -120,7 +130,6 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
 
     graph_selection(sensor_status, timeADC, timeTMPS);
 }
-
 
 void PrintText(char *msg, int textStyle, int sensorType)
 {
@@ -277,7 +286,7 @@ gboolean PeriodicThread(int *is_connected)
                 }
                 else
                 {
-                    printf("here\n");
+                    // printf("here\n");
                     // printf("acknowledment received\n");
                     bzero(&Meas_Data, sizeof(Srv_Send_struct));
                     cnt = read(clientSocket, &Meas_Data, sizeof(Srv_Send_struct));
@@ -502,12 +511,14 @@ void cmd_callback(GtkWidget *widget,
                 {
                     printf("enable adc\n");
                     Clnt_Data.param[ADC] = 1;
+                    sensor_status[ADC1_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
                     printf("after enable adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[TMPS] = 1;
+                    sensor_status[TMPS_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
                     printf("enable tmps\n");
                 }
@@ -515,12 +526,6 @@ void cmd_callback(GtkWidget *widget,
                 {
                     printf("invalid sensor\n");
                 }
-            }
-            else if (!strcmp(Cmd_String, "enable"))
-            {
-                Clnt_Data.param[ADC] = 1;
-                Clnt_Data.param[TMPS] = 1;
-                command_handler(CMD_ENABLE);
             }
             else
             {
