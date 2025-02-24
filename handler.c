@@ -45,8 +45,6 @@ void command_handler(int command)
         ClientDisconnect();
         Do_Data_Transfer = 0;
 
-        graph_selection(NOSENSOR);
-
         SetInfoMessage("+++ connection closed.");
 
         break;

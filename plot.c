@@ -12,55 +12,12 @@ static int iterator = 0;
 void Plot_Init()
 {
 
-    memset(X1_Data, 0.0, N_DATA * sizeof(double_t));
-    memset(X2_Data, 0.0, N_DATA * sizeof(double_t));
-    memset(Y1_Data, 0.0, N_DATA * sizeof(double_t));
-    memset(Y2_Data, 0.0, N_DATA * sizeof(double_t));
-    series1 = slope_xyseries_new_filled("ADC", X1_Data, Y1_Data, N_DATA, "b-");
-    series2 = slope_xyseries_new_filled("RTC", X2_Data, Y2_Data, N_DATA, "r-");
-    slope_view_redraw(SLOPE_VIEW(view));
-}
-
-void Plot_Nothing()
-{
-}
-
-void Plot_ADC()
-{
-    slope_xyseries_update_data((SlopeXySeries *)series1, X1_Data, Y1_Data, iterator);
-
-    slope_view_redraw(SLOPE_VIEW(view));
-}
-
-void Plot_TMPS()
-{
-    slope_xyseries_update_data((SlopeXySeries *)series2, X1_Data, Y2_Data, iterator);
-
-    slope_view_redraw(SLOPE_VIEW(view));
-}
-
-void Plot_ADC_TMPS()
-{
-
-    // int i;
-    // for (i = 0; i < iterator; i++)
-    // {
-    //     printf("%.3f %.3f %.3f %.3f\n", X1_Data[i], Y1_Data[i], X2_Data[i], Y2_Data[i]);
-    // }
-
-    slope_xyseries_set_data((SlopeXySeries *)series1, X1_Data, Y1_Data, iterator);
-
-    slope_xyseries_set_data((SlopeXySeries *)series2, X2_Data, Y2_Data, iterator);
-    if (iterator >= N_DATA - 1)
-    {
-        slope_xyscale_set_x_range((SlopeXyScale *)scale1, X1_Data[N_DATA - 1] - 1.5, X1_Data[N_DATA - 1] + 0.5);
-    }
-    else
-    {
-        slope_xyscale_set_x_range((SlopeXyScale *)scale1, 0, 3);
-    }
-    slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
-
+    memset(timeADCData, 0.0, N_DATA * sizeof(double_t));
+    memset(timeTMPSData, 0.0, N_DATA * sizeof(double_t));
+    memset(valADCData, 0.0, N_DATA * sizeof(double_t));
+    memset(valTMPSData, 0.0, N_DATA * sizeof(double_t));
+    adcSeries = slope_xyseries_new_filled("ADC", timeADCData, valADCData, N_DATA, "b-");
+    tmpsSeries = slope_xyseries_new_filled("RTC", timeTMPSData, valTMPSData, N_DATA, "r-");
     slope_view_redraw(SLOPE_VIEW(view));
 }
 
@@ -102,24 +59,49 @@ void Connect_to_Server(char *Cmd_String)
 {
 }
 
-void Plot_Update(double_t y0_new, double_t y1_new, double_t timeADC, double_t timeTMPS)
+void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
+{
+    double time;
+    if (sensor_status[ADC1_SENSOR_ID] == ACTIVE)
+    {
+        slope_xyseries_set_data((SlopeXySeries *)adcSeries, timeADCData, valADCData, iterator);
+        time = timeADC;
+    }
+    if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
+    {
+        slope_xyseries_set_data((SlopeXySeries *)tmpsSeries, timeTMPSData, valTMPSData, iterator);
+        time = timeTMPS;
+    }
+
+    slope_xyscale_set_x_range((SlopeXyScale *)scale1, time - 1.5, time + 0.5);
+
+    slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
+    if (sensor_status[ADC0_SENSOR_ID] == ACTIVE || sensor_status[ADC1_SENSOR_ID] == ACTIVE || sensor_status[TMPS_SENSOR_ID] == ACTIVE)
+    {
+        slope_view_redraw(SLOPE_VIEW(view));
+    }
+}
+
+void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t timeTMPS)
 {
     int k;
-    if (iterator >= N_DATA - 1)
+    // if (iterator >= N_DATA - 1)
+
+    if (1)
     {
         for (k = 0; k < N_DATA - 1; k++)
         {
-            Y1_Data[k] = Y1_Data[k + 1];
-            Y1_Data[N_DATA - 1] = y0_new;
+            valADCData[k] = valADCData[k + 1];
+            valADCData[N_DATA - 1] = adc_new;
 
-            Y2_Data[k] = Y2_Data[k + 1];
-            Y2_Data[N_DATA - 1] = y1_new;
+            valTMPSData[k] = valTMPSData[k + 1];
+            valTMPSData[N_DATA - 1] = tmps_new;
 
-            X1_Data[k] = X1_Data[k + 1];
-            X1_Data[N_DATA - 1] = timeADC;
+            timeADCData[k] = timeADCData[k + 1];
+            timeADCData[N_DATA - 1] = timeADC;
 
-            X2_Data[k] = X2_Data[k + 1];
-            X2_Data[N_DATA - 1] = timeTMPS;
+            timeTMPSData[k] = timeTMPSData[k + 1];
+            timeTMPSData[N_DATA - 1] = timeTMPS;
 
             iterator = N_DATA;
         }
@@ -127,37 +109,18 @@ void Plot_Update(double_t y0_new, double_t y1_new, double_t timeADC, double_t ti
     }
     else if (iterator < N_DATA - 1)
     {
-        Y1_Data[iterator] = y0_new;
-        Y2_Data[iterator] = y1_new;
+        valADCData[iterator] = adc_new;
+        valTMPSData[iterator] = tmps_new;
 
-        X1_Data[iterator] = timeADC;
-        X2_Data[iterator] = timeTMPS;
+        timeADCData[iterator] = timeADC;
+        timeTMPSData[iterator] = timeTMPS;
         iterator++;
         // printf("kval %d\n", iterator);
     }
-}
-void graph_selection(int sensor_status[])
-{
 
-    if (sensor_status[ADC1_SENSOR_ID] == ACTIVE)
-        slope_xyseries_set_data((SlopeXySeries *)series1, X1_Data, Y1_Data, iterator);
-    if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
-        slope_xyseries_set_data((SlopeXySeries *)series2, X2_Data, Y2_Data, iterator);
-    
-    if (iterator >= N_DATA - 1)
-    {
-        slope_xyscale_set_x_range((SlopeXyScale *)scale1, X1_Data[N_DATA - 1] - 1.5, X1_Data[N_DATA - 1] + 0.5);
-    }
-    else
-    {
-        slope_xyscale_set_x_range((SlopeXyScale *)scale1, 0, 3);
-    }
-    slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
-    if (sensor_status[ADC0_SENSOR_ID] == ACTIVE || sensor_status[ADC1_SENSOR_ID] == ACTIVE || sensor_status[TMPS_SENSOR_ID] == ACTIVE)
-    {
-        slope_view_redraw(SLOPE_VIEW(view));
-    }
+    graph_selection(sensor_status, timeADC, timeTMPS);
 }
+
 
 void PrintText(char *msg, int textStyle, int sensorType)
 {
@@ -271,8 +234,8 @@ gboolean PeriodicThread(int *is_connected)
 {
     int n_read = 0;
     int k = 0;
-    double_t y0_new = 0;
-    double_t y1_new = 0;
+    double_t adc_new = 0;
+    double_t tmps_new = 0;
     int cnt = 0;
 
     // initialize the client data
@@ -329,14 +292,14 @@ gboolean PeriodicThread(int *is_connected)
                         // printf("test text 4 %d \n", Meas_Data.nsamples);
                         for (k = 0; k < Meas_Data.nsamples; k++)
                         {
-
                             // if (Meas_Data.sid == 0 || Meas_Data.sid)
                             // seperating the adc data and tmps data
-                            if (Meas_Data.sid[k] == 0 || Meas_Data.sid[k] == 1)
+                            if (Meas_Data.sid[k] == ADC1_SENSOR_ID)
                             {
+                                printf("adc data\n");
                                 // printf("received data adc\n");
                                 sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
-                                y0_new = Meas_Data.sval[k] / 100.0; // ADC
+                                adc_new = Meas_Data.sval[k] / 100.0; // ADC
                                 timeADC = Meas_Data.stime[k] / 1000.0;
                                 timeTMPS = timeADC;
                                 if (iteration % 50 == 0)
@@ -347,11 +310,12 @@ gboolean PeriodicThread(int *is_connected)
                                 }
                                 iteration++;
                             }
-                            else if (Meas_Data.sid[k] == 2)
+                            else if (Meas_Data.sid[k] == TMPS_SENSOR_ID)
                             {
+                                printf("tmps data %d\n", Meas_Data.sval[k]);
                                 sprintf(sbuf2, " %d: tmps time(ms) = %.3f  value = %1.2f\n", printDataIndexTMPS, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 1000.0);
                                 // printf("received data tmps\n");
-                                y1_new = Meas_Data.sval[k] / 1000.0; // RTC
+                                tmps_new = Meas_Data.sval[k] / 1000.0; // RTC
                                 timeTMPS = Meas_Data.stime[k] / 1000.0;
                                 // PrintText(sbuf2, LOG_TEXT, TMPS);
                                 printDataIndexTMPS++;
@@ -360,30 +324,12 @@ gboolean PeriodicThread(int *is_connected)
                             // Print_Received_Data(&Meas_Data);
                             // printf("printing k %d \n", k);
                             AutoScroll();
-                            Plot_Update(y0_new, y1_new, timeADC, timeTMPS);
+                            Plot_Update(adc_new, tmps_new, timeADC, timeTMPS);
 
-                            if (Clnt_Data.cmd == CMD_SEND)
-                            {
-                                graph_selection(sensor_status);
-                                // if (Clnt_Data.param[ADC] == 1 && Clnt_Data.param[TMPS] == 1)
-                                // {
-
-                                //     // printf("graph selection %d\n", k);
-                                //     graph_selection(ADC01TMPS_ID);
-                                // }
-                                // else if (Clnt_Data.param[ADC] == 1 && Clnt_Data.param[TMPS] == 0)
-                                // {
-                                //     graph_selection(ADC1_SENSOR_ID);
-                                // }
-                                // else if (Clnt_Data.param[ADC] == 0 && Clnt_Data.param[TMPS] == 1)
-                                // {
-                                //     graph_selection(TMPS_SENSOR_ID);
-                                // }
-                                // else if (Clnt_Data.param[ADC] == 0 && Clnt_Data.param[TMPS] == 0)
-                                // {
-                                //     graph_selection(NOSENSOR);
-                                // }
-                            }
+                            // if (Clnt_Data.cmd == CMD_SEND)
+                            // {
+                            //     graph_selection(sensor_status);
+                            // }
                         }
                     }
                     // if (Clnt_Data.cmd == CMD_DISABLE)
@@ -401,13 +347,13 @@ gboolean PeriodicThread(int *is_connected)
                     // }
                     if (Clnt_Data.cmd == CMD_SEND)
                     {
-                        printf("cmd send\n");
+                        // printf("cmd send\n");
                         Clnt_Data.cmd == CMD_SEND;
                     }
                 }
             }
             pthread_mutex_unlock(&ui_mutex);
-            g_usleep(100000);
+            g_usleep(90000);
         }
     }
     return TRUE;
@@ -634,8 +580,8 @@ void cmd_callback(GtkWidget *widget,
         printDataIndexTMPS = 1;
         clear_screen = 1;
 
-        slope_scale_remove_item(scale1, series1);
-        slope_scale_remove_item(scale1, series2);
+        slope_scale_remove_item(scale1, adcSeries);
+        slope_scale_remove_item(scale1, tmpsSeries);
     }
 
     // exit the program

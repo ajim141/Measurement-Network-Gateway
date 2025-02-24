@@ -10,10 +10,10 @@
 #define CMD_LEN 64
 
 #define N_DATA 500
-double X1_Data[N_DATA];
-double X2_Data[N_DATA];
-double Y1_Data[N_DATA];
-double Y2_Data[N_DATA];
+double timeADCData[N_DATA];
+double timeTMPSData[N_DATA];
+double valADCData[N_DATA];
+double valTMPSData[N_DATA];
 
 #define STR_MAX 32
 #define CMD_LEN 64
@@ -26,7 +26,7 @@ GtkTextBuffer *st_buf;
 volatile int Do_Data_Transfer;
 int Per_Thr_Count;
 
-SlopeItem *series1, *series2;
+SlopeItem *adcSeries, *tmpsSeries;
 SlopeScale *scale1;
 
 GtkWidget *textview1, *textview2, *scrolledwindow1, *scrolledwindow2;
@@ -104,14 +104,6 @@ gboolean PeriodicThread(int *is_connected);
 
 void cmd_callback(GtkWidget *widget, GtkWidget *entry);
 
-void Plot_Nothing();
-
-void Plot_TMPS();
-
-void Plot_ADC();
-
-void Plot_ADC_TMPS();
-
 void AutoScroll();
 
 void NO_DATA_ANIMATION();
@@ -120,6 +112,6 @@ void Connect_to_Server(char *Cmd_String);
 
 void SetInfoMessage(char *warningMessage);
 
-void graph_selection(int sensor_status[]);
+void graph_selection(int sensor_status[], double timeADC, double timeTMPS);
 
 #endif // PLOT_H_

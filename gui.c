@@ -62,10 +62,10 @@ void Slope_Graph()
 
     slope_figure_add_scale(SLOPE_FIGURE(figure), scale1);
 
-    series1 = slope_xyseries_new_filled("ADC", X1_Data, Y1_Data, N_DATA, "b-");
-    slope_scale_add_item(scale1, series1);
-    series2 = slope_xyseries_new_filled("RTC", X2_Data, Y2_Data, N_DATA, "r-");
-    slope_scale_add_item(scale1, series2);
+    adcSeries = slope_xyseries_new_filled("ADC", timeADCData, valADCData, N_DATA, "b-");
+    slope_scale_add_item(scale1, adcSeries);
+    tmpsSeries = slope_xyseries_new_filled("RTC", timeTMPSData, valTMPSData, N_DATA, "r-");
+    slope_scale_add_item(scale1, tmpsSeries);
 }
 
 void Scroll_window()
