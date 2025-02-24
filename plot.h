@@ -3,6 +3,10 @@
 #ifndef PLOT_H_
 #define PLOT_H_
 
+#define TOTAL_SENSORS   3
+#define ACTIVE      1
+#define DEACTIVE    0
+
 #define CMD_LEN 64
 
 #define N_DATA 500
@@ -37,6 +41,8 @@ GtkAdjustment *vadj1, *vadj2;
 Srv_Send_struct Meas_Data;
 Clnt_Send_struct Clnt_Data;
 
+static int sensor_status[TOTAL_SENSORS];
+
 extern int clear_screen;
 
 // #define ADC 1 // blue color
@@ -48,11 +54,15 @@ extern int clear_screen;
 // updated as per harsh's server
 #define NOSENSOR 0
 // #define ADC0_SENSOR_ID 0  // not implemented // implement is later
-#define ADC1_SENSOR_ID 123
-#define TMPS_SENSOR_ID 2
-#define ADC01TMPS_ID 0X01
+// #define ADC1_SENSOR_ID 123
+// #define TMPS_SENSOR_ID 2
+// #define ADC01TMPS_ID 0X01
 #define LED_READ_ID 4
 #define LED_WRITE_ID 5
+
+#define ADC0_SENSOR_ID 0
+#define ADC1_SENSOR_ID 1
+#define TMPS_SENSOR_ID 2
 
 // first level command
 #define CMD_SEND 0X01
@@ -110,6 +120,6 @@ void Connect_to_Server(char *Cmd_String);
 
 void SetInfoMessage(char *warningMessage);
 
-void graph_selection(int sensor);
+void graph_selection(int sensor_status[]);
 
 #endif // PLOT_H_
