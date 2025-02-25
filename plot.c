@@ -578,8 +578,8 @@ void cmd_callback(GtkWidget *widget,
                 int value = atoi(str[1]);
                 printf("enable adc\n");
                 Clnt_Data.param[0] = value;
-                command_handler(CMD_LED); 
-                printf("led value is written %d\n",Clnt_Data.param[0]);
+                command_handler(CMD_LED);
+                printf("led value is written %d\n", Clnt_Data.param[0]);
             }
             else
             {
@@ -610,6 +610,7 @@ void cmd_callback(GtkWidget *widget,
     // exit the program
     else if (!strncmp(Cmd_String, "exit", 4))
     {
+        command_handler(CMD_SHUTDOWN);
         printf("exit\n");
         exit(1);
     }
