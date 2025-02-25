@@ -279,9 +279,9 @@ gboolean PeriodicThread(int *is_connected)
 
             if (Meas_Data.msg_type == MSGTYP_ACK)
             {
-                if (Clnt_Data.cmd == CMD_DISABLE)
+                if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE)
                 {
-                    printf("disable is written\n");
+                    printf("disable/enable is written\n");
                     command_handler(CMD_SEND);
                 }
                 else
@@ -310,7 +310,10 @@ gboolean PeriodicThread(int *is_connected)
                                 sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
                                 adc_new = Meas_Data.sval[k] / 100.0; // ADC
                                 timeADC = Meas_Data.stime[k] / 1000.0;
-                                timeTMPS = timeADC;
+                                if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
+                                {
+                                    timeTMPS = timeADC;
+                                }
                                 if (iteration % 50 == 0)
                                 {
                                     // printf("printdataadc %d \n", printDataIndexADC);
@@ -354,11 +357,11 @@ gboolean PeriodicThread(int *is_connected)
                     // {
                     //     command_handler(CMD_SEND);
                     // }
-                    if (Clnt_Data.cmd == CMD_SEND)
-                    {
-                        // printf("cmd send\n");
-                        Clnt_Data.cmd == CMD_SEND;
-                    }
+                    // if (Clnt_Data.cmd == CMD_SEND)
+                    // {
+                    //     // printf("cmd send\n");
+                    //     Clnt_Data.cmd == CMD_SEND;
+                    // }
                 }
             }
             pthread_mutex_unlock(&ui_mutex);
@@ -402,7 +405,7 @@ void cmd_callback(GtkWidget *widget,
         {
             if (lenCmd_String == 4)
             {
-                strcpy(Server_Name, "172.20.48.229"); // local server // later change it to actual server address
+                strcpy(Server_Name, "172.20.48.210"); // local server // later change it to actual server address
             }
             else if (lenCmd_String > 11)
             {
@@ -510,14 +513,14 @@ void cmd_callback(GtkWidget *widget,
                 if (!strcmp(str[1], "adc"))
                 {
                     printf("enable adc\n");
-                    Clnt_Data.param[ADC] = 1;
+                    Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     sensor_status[ADC1_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
                     printf("after enable adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
-                    Clnt_Data.param[TMPS] = 1;
+                    Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     sensor_status[TMPS_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
                     printf("enable tmps\n");
@@ -545,26 +548,17 @@ void cmd_callback(GtkWidget *widget,
                 printf("%s %d\n", str[2], freq);
                 if (!strcmp(str[1], "adc"))
                 {
-                    Clnt_Data.param[ADC] = freq;
-                    Clnt_Data.param[2] = 0;
+                    Clnt_Data.param[0] = ADC1_SENSOR_ID;
+                    Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
-
                     printf("freq adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
-                    Clnt_Data.param[TMPS] = freq;
-                    Clnt_Data.param[2] = 1;
+                    Clnt_Data.param[0] = TMPS_SENSOR_ID;
+                    Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
                     printf("freq tmps\n");
-                }
-                else if (!strcmp(str[1], "all"))
-                {
-                    Clnt_Data.param[ADC] = freq;
-                    Clnt_Data.param[TMPS] = freq;
-                    Clnt_Data.param[2] = 2;
-                    command_handler(CMD_FRQ_CHANGE);
-                    printf("freq both\n");
                 }
             }
             else
