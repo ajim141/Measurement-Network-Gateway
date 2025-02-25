@@ -279,7 +279,7 @@ gboolean PeriodicThread(int *is_connected)
 
             if (Meas_Data.msg_type == MSGTYP_ACK)
             {
-                if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE)
+                if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE || Clnt_Data.cmd == CMD_FRQ_CHANGE)
                 {
                     printf("disable/enable is written\n");
                     command_handler(CMD_SEND);
