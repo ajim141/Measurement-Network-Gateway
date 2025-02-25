@@ -50,11 +50,14 @@ void command_handler(int command)
         break;
 
     case CMD_SHUTDOWN:
-
+        Clnt_Data.cmd = CMD_SHUTDOWN;
         break;
 
     case CMD_TEST:
 
+        break;
+    case CMD_LED:
+        Clnt_Data.cmd = CMD_LED;
         break;
     }
 }

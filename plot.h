@@ -3,9 +3,9 @@
 #ifndef PLOT_H_
 #define PLOT_H_
 
-#define TOTAL_SENSORS   3
-#define ACTIVE      1
-#define DEACTIVE    0
+#define TOTAL_SENSORS 3
+#define ACTIVE 1
+#define DEACTIVE 0
 
 #define CMD_LEN 64
 
@@ -72,6 +72,7 @@ extern int clear_screen;
 #define CMD_TEST 0X05
 #define CMD_DISCONN 0X06
 #define CMD_SHUTDOWN 0X07
+#define CMD_LED 0X08
 
 // definations of harsh ends here
 

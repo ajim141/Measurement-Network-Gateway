@@ -279,7 +279,7 @@ gboolean PeriodicThread(int *is_connected)
 
             if (Meas_Data.msg_type == MSGTYP_ACK)
             {
-                if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE || Clnt_Data.cmd == CMD_FRQ_CHANGE)
+                if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE || Clnt_Data.cmd == CMD_FRQ_CHANGE || Clnt_Data.cmd == CMD_LED)
                 {
                     printf("disable/enable is written\n");
                     command_handler(CMD_SEND);
@@ -565,6 +565,30 @@ void cmd_callback(GtkWidget *widget,
             {
                 SetInfoMessage("*** server not connected");
             }
+        }
+    }
+
+    // enable particular sensor
+    else if (!strcmp(str[0], "led"))
+    {
+        if (Server_Connected == 1)
+        {
+            if (lenCmd_String > strlen("led"))
+            {
+                int value = atoi(str[1]);
+                printf("enable adc\n");
+                Clnt_Data.param[0] = value;
+                command_handler(CMD_LED); 
+                printf("led value is written %d\n",Clnt_Data.param[0]);
+            }
+            else
+            {
+                printf("invalid sensor\n");
+            }
+        }
+        else
+        {
+            SetInfoMessage("*** server not connected");
         }
     }
 
