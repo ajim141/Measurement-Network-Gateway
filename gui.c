@@ -64,7 +64,7 @@ void Slope_Graph()
 
     adcSeries = slope_xyseries_new_filled("ADC", timeADCData, valADCData, N_DATA, "b-");
     slope_scale_add_item(scale1, adcSeries);
-    tmpsSeries = slope_xyseries_new_filled("RTC", timeTMPSData, valTMPSData, N_DATA, "r-");
+    tmpsSeries = slope_xyseries_new_filled("TMPS", timeTMPSData, valTMPSData, N_DATA, "r-");
     slope_scale_add_item(scale1, tmpsSeries);
 }
 

@@ -45,21 +45,8 @@ static int sensor_status[TOTAL_SENSORS];
 
 extern int clear_screen;
 
-// #define ADC 1 // blue color
-// #define RTC 2 // red color
-// #define ALL 3
-// #define RLED 4
-// #define WLED 5
-
 // updated as per harsh's server
 #define NOSENSOR 0
-// #define ADC0_SENSOR_ID 0  // not implemented // implement is later
-// #define ADC1_SENSOR_ID 123
-// #define TMPS_SENSOR_ID 2
-// #define ADC01TMPS_ID 0X01
-#define LED_READ_ID 4
-#define LED_WRITE_ID 5
-
 #define ADC0_SENSOR_ID 0
 #define ADC1_SENSOR_ID 1
 #define TMPS_SENSOR_ID 2

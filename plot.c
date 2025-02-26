@@ -16,7 +16,7 @@ void Plot_Init()
     memset(valADCData, 0.0, N_DATA * sizeof(double_t));
     memset(valTMPSData, 0.0, N_DATA * sizeof(double_t));
     adcSeries = slope_xyseries_new_filled("ADC", timeADCData, valADCData, N_DATA, "b-");
-    tmpsSeries = slope_xyseries_new_filled("RTC", timeTMPSData, valTMPSData, N_DATA, "r-");
+    tmpsSeries = slope_xyseries_new_filled("TMPS", timeTMPSData, valTMPSData, N_DATA, "r-");
     slope_view_redraw(SLOPE_VIEW(view));
 }
 
@@ -257,7 +257,6 @@ gboolean PeriodicThread(int *is_connected)
             {
                 if (Clnt_Data.cmd == CMD_DISABLE || Clnt_Data.cmd == CMD_ENABLE || Clnt_Data.cmd == CMD_FRQ_CHANGE || Clnt_Data.cmd == CMD_LED)
                 {
-                    printf("disable/enable is written\n");
                     command_handler(CMD_SEND);
                 }
                 else
@@ -291,9 +290,7 @@ gboolean PeriodicThread(int *is_connected)
                             }
                             else if (Meas_Data.sid[k] == TMPS_SENSOR_ID)
                             {
-                                printf("tmps data %d\n", Meas_Data.sval[k]);
                                 sprintf(sbuf2, " %d: tmps time(ms) = %.3f  value = %1.2f\n", printDataIndexTMPS, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 1000.0);
-                                // printf("received data tmps\n");
                                 tmps_new = Meas_Data.sval[k] / 1000.0; // RTC
                                 timeTMPS = Meas_Data.stime[k] / 1000.0;
                                 PrintText(sbuf2, LOG_TEXT, TMPS);
@@ -377,7 +374,9 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
         if (Server_Connected == 1)
         {
             command_handler(CMD_DISCONN);
-            SetInfoMessage("*** client disconnected");
+            PrintText("*** client disconnected ***", -1, ADC);
+            PrintText("*** client disconnected ***", -1, TMPS);
+            SetInfoMessage("*** client disconnected ***");
         }
         else
         {
@@ -391,8 +390,8 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
         if (Server_Connected == 1)
         {
             command_handler(CMD_SEND);
-            PrintText("Measurement started\n", -1, ADC);
-            PrintText("Measurement started\n", -1, TMPS);
+            PrintText("ADC Measurement", -1, ADC);
+            PrintText("TMPS Measurement", -1, TMPS);
             start_stop = 1;
         }
         else
@@ -404,8 +403,8 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
     else if (!strncmp(Cmd_String, "stop", 4))
     {
         SetInfoMessage("+++ transfer stopped.");
-        PrintText("Measurement stopped\n", -1, ADC);
-        PrintText("Measurement stopped\n", -1, TMPS);
+        PrintText("Measurement stopped", -1, ADC);
+        PrintText("Measurement stopped", -1, TMPS);
         start_stop = 0;
     }
     // disable particular sensor
@@ -420,12 +419,14 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     sensor_status[ADC1_SENSOR_ID] = DEACTIVE;
                     command_handler(CMD_DISABLE);
+                    PrintText("ADC Measurement Disabled", -1, ADC);
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     sensor_status[TMPS_SENSOR_ID] = DEACTIVE;
                     command_handler(CMD_DISABLE);
+                    PrintText("TMPS Measurement Disabled", -1, TMPS);
                 }
                 else
                 {
@@ -451,12 +452,14 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     sensor_status[ADC1_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
+                    PrintText("ADC Measurement", -1, ADC);
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     sensor_status[TMPS_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
+                    PrintText("TMPS Measurement", -1, TMPS);
                 }
                 else
                 {
@@ -473,6 +476,7 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
     // to change the measurement freq
     else if (!strcmp(str[0], "freq"))
     {
+        char buf[128];
         if (Server_Connected == 1)
         {
             if (lenCmd_String > strlen("freq"))
@@ -483,12 +487,16 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
+                    sprintf(buf,"ADC Measurement Sampling_Freq = Base_Freq * %d", freq );
+                    PrintText(buf, -1, ADC);
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
+                    sprintf(buf,"TMPS Measurement Sampling_Freq = Base_Freq * %d", freq );
+                    PrintText(buf, -1, ADC);
                 }
             }
             else
@@ -506,7 +514,6 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
             if (lenCmd_String > strlen("led"))
             {
                 int value = atoi(str[1]);
-                printf("enable adc\n");
                 Clnt_Data.param[0] = value;
                 command_handler(CMD_LED);
             }
