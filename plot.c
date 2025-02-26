@@ -11,7 +11,6 @@ static int iterator = 0;
 
 void Plot_Init()
 {
-
     memset(timeADCData, 0.0, N_DATA * sizeof(double_t));
     memset(timeTMPSData, 0.0, N_DATA * sizeof(double_t));
     memset(valADCData, 0.0, N_DATA * sizeof(double_t));
@@ -23,11 +22,6 @@ void Plot_Init()
 
 void AutoScroll()
 {
-    // GtkAdjustment *vadj = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolledwindow));
-    // int current_value = gtk_adjustment_get_value(vadj);
-    // int upper_value = gtk_adjustment_get_upper(vadj) - gtk_adjustment_get_page_size(vadj); // Scroll to the bottom
-    // gtk_adjustment_set_value(vadj, upper_value);                                           // Scroll to the bottom
-
     gdouble upper_value = gtk_adjustment_get_upper(vadj2) - gtk_adjustment_get_page_size(vadj2);
     if (upper_value > 0)
     {
@@ -67,13 +61,11 @@ void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
         slope_xyseries_set_data((SlopeXySeries *)adcSeries, timeADCData, valADCData, iterator);
         time = timeADC;
         slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 40);
-        printf("adc in graph\n");
     }
     if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
     {
         slope_xyseries_set_data((SlopeXySeries *)tmpsSeries, timeTMPSData, valTMPSData, iterator);
         time = timeTMPS;
-        printf("tmps in graph\n");
         if (sensor_status[ADC1_SENSOR_ID] == DEACTIVE)
         {
             slope_xyscale_set_y_range((SlopeXyScale *)scale1, 0, 15);
@@ -91,12 +83,6 @@ void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
 void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t timeTMPS)
 {
     int k;
-    // int i;
-    // for (i = 0; i < iterator; i++)
-    // {
-    //     printf(" adc %f timeadc %f tmps %f timetmps %f\n", valADCData[i], timeADCData[i], valTMPSData[i], timeTMPSData[i]);
-    // }
-
     if (iterator >= N_DATA - 1)
     {
         for (k = 0; k < N_DATA - 1; k++)
@@ -115,7 +101,6 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
 
             iterator = N_DATA;
         }
-        // printf("ndata\n");
     }
     else if (iterator < N_DATA - 1)
     {
@@ -125,7 +110,6 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
         timeADCData[iterator] = timeADC;
         timeTMPSData[iterator] = timeTMPS;
         iterator++;
-        // printf("kval %d\n", iterator);
     }
 
     graph_selection(sensor_status, timeADC, timeTMPS);
@@ -137,8 +121,6 @@ void PrintText(char *msg, int textStyle, int sensorType)
     switch (textStyle)
     {
     case LOG_TEXT:
-        // printf("test text\n");
-        // printf("text buffer is initiliazed\n");
         if (sensorType == ADC)
         {
             if (GTK_IS_TEXT_VIEW(textview1) && gtk_widget_get_realized(GTK_WIDGET(textview1)))
@@ -161,7 +143,6 @@ void PrintText(char *msg, int textStyle, int sensorType)
                 {
                     if (buffer2 != NULL)
                     {
-
                         gtk_text_buffer_get_end_iter(buffer2, &iter2);
                         gtk_text_buffer_insert(buffer2, &iter2, msg, -1);
                     }
@@ -260,13 +241,9 @@ gboolean PeriodicThread(int *is_connected)
     {
         while (Server_Connected != 0 && start_stop == 1)
         {
-
-            // printf("%d test text before\n", Clnt_Data.cmd);
             pthread_mutex_lock(&ui_mutex);
             // write logic
             cnt = write(clientSocket, &Clnt_Data, sizeof(Clnt_Send_struct));
-
-            // printf("%d test text after\n", Clnt_Data.cmd);
             if (cnt < 0)
             {
                 printf("write failed %d\n", cnt);
@@ -275,7 +252,6 @@ gboolean PeriodicThread(int *is_connected)
 
             bzero(&Meas_Data, sizeof(Srv_Send_struct));
             cnt = read(clientSocket, &Meas_Data, sizeof(Srv_Send_struct));
-            // printf("%d %d after first read\n", Meas_Data.msg_type, cnt);
 
             if (Meas_Data.msg_type == MSGTYP_ACK)
             {
@@ -286,11 +262,8 @@ gboolean PeriodicThread(int *is_connected)
                 }
                 else
                 {
-                    // printf("here\n");
-                    // printf("acknowledment received\n");
                     bzero(&Meas_Data, sizeof(Srv_Send_struct));
                     cnt = read(clientSocket, &Meas_Data, sizeof(Srv_Send_struct));
-                    // printf("%d %d after acknowledge read\n", Meas_Data.msg_type, cnt);
 
                     if (Meas_Data.msg_type == MSGTYP_DATA)
                     {
@@ -298,15 +271,10 @@ gboolean PeriodicThread(int *is_connected)
                         char sbuf2[256];
                         double_t timeADC = 0.0;
                         double_t timeTMPS = 0.0;
-                        // printf("test text 4 %d \n", Meas_Data.nsamples);
                         for (k = 0; k < Meas_Data.nsamples; k++)
                         {
-                            // if (Meas_Data.sid == 0 || Meas_Data.sid)
-                            // seperating the adc data and tmps data
                             if (Meas_Data.sid[k] == ADC1_SENSOR_ID)
                             {
-                                printf("adc data\n");
-                                // printf("received data adc\n");
                                 sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
                                 adc_new = Meas_Data.sval[k] / 100.0; // ADC
                                 timeADC = Meas_Data.stime[k] / 1000.0;
@@ -316,8 +284,7 @@ gboolean PeriodicThread(int *is_connected)
                                 }
                                 if (iteration % 50 == 0)
                                 {
-                                    // printf("printdataadc %d \n", printDataIndexADC);
-                                    // PrintText(sbuf1, LOG_TEXT, ADC);
+                                    PrintText(sbuf1, LOG_TEXT, ADC);
                                     printDataIndexADC++;
                                 }
                                 iteration++;
@@ -329,50 +296,23 @@ gboolean PeriodicThread(int *is_connected)
                                 // printf("received data tmps\n");
                                 tmps_new = Meas_Data.sval[k] / 1000.0; // RTC
                                 timeTMPS = Meas_Data.stime[k] / 1000.0;
-                                // PrintText(sbuf2, LOG_TEXT, TMPS);
+                                PrintText(sbuf2, LOG_TEXT, TMPS);
                                 printDataIndexTMPS++;
                             }
-
-                            // Print_Received_Data(&Meas_Data);
-                            // printf("printing k %d \n", k);
                             AutoScroll();
                             Plot_Update(adc_new, tmps_new, timeADC, timeTMPS);
-
-                            // if (Clnt_Data.cmd == CMD_SEND)
-                            // {
-                            //     graph_selection(sensor_status);
-                            // }
                         }
                     }
-                    // if (Clnt_Data.cmd == CMD_DISABLE)
-                    // {
-                    //     command_handler(CMD_SEND);
-                    //     printf("send after disable\n");
-                    // }
-                    // if (Clnt_Data.cmd == CMD_ENABLE)
-                    // {
-                    //     command_handler(CMD_SEND);
-                    // }
-                    // else if (Clnt_Data.cmd == CMD_FRQ_CHANGE)
-                    // {
-                    //     command_handler(CMD_SEND);
-                    // }
-                    // if (Clnt_Data.cmd == CMD_SEND)
-                    // {
-                    //     // printf("cmd send\n");
-                    //     Clnt_Data.cmd == CMD_SEND;
-                    // }
                 }
             }
             pthread_mutex_unlock(&ui_mutex);
-            g_usleep(90000);
+            g_usleep(100000);
         }
     }
     return TRUE;
 }
 
-void cmd_callback(GtkWidget *widget,
-                  GtkWidget *entry)
+void cmd_callback(GtkWidget *widget,GtkWidget *entry)
 {
     const gchar *entry_text;
     entry_text = gtk_entry_get_text(GTK_ENTRY(entry));
@@ -384,7 +324,7 @@ void cmd_callback(GtkWidget *widget,
     pthread_mutex_lock(&ui_mutex);
 
     // for a command with space
-    char *str[12];
+    char *str[128];
     char *temp;
     temp = strtok(Cmd_String, " ");
     str[0] = temp;
@@ -429,7 +369,6 @@ void cmd_callback(GtkWidget *widget,
                 SetInfoMessage("*** cannot connected to server");
             }
         }
-        // Connect_to_Server(Cmd_String);
     }
 
     // disconnect the server
@@ -448,7 +387,7 @@ void cmd_callback(GtkWidget *widget,
 
     // start the measurement
     else if (!strncmp(Cmd_String, "start", 5))
-    { // tx start
+    { 
         if (Server_Connected == 1)
         {
             command_handler(CMD_SEND);
@@ -469,12 +408,11 @@ void cmd_callback(GtkWidget *widget,
         PrintText("Measurement stopped\n", -1, TMPS);
         start_stop = 0;
     }
-    // disable particular server
+    // disable particular sensor
     else if (!strcmp(str[0], "disable"))
     {
         if (Server_Connected == 1)
         {
-            printf("length %d\n", lenCmd_String);
             if (lenCmd_String > strlen("disable"))
             {
                 if (!strcmp(str[1], "adc"))
@@ -482,18 +420,16 @@ void cmd_callback(GtkWidget *widget,
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     sensor_status[ADC1_SENSOR_ID] = DEACTIVE;
                     command_handler(CMD_DISABLE);
-                    printf("disable adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     sensor_status[TMPS_SENSOR_ID] = DEACTIVE;
                     command_handler(CMD_DISABLE);
-                    printf("disable tmps\n");
                 }
                 else
                 {
-                    printf("invalid sensor\n");
+                    SetInfoMessage("invalid sensor\n");
                 }
             }
         }
@@ -512,22 +448,19 @@ void cmd_callback(GtkWidget *widget,
             {
                 if (!strcmp(str[1], "adc"))
                 {
-                    printf("enable adc\n");
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     sensor_status[ADC1_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
-                    printf("after enable adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     sensor_status[TMPS_SENSOR_ID] = ACTIVE;
                     command_handler(CMD_ENABLE);
-                    printf("enable tmps\n");
                 }
                 else
                 {
-                    printf("invalid sensor\n");
+                    SetInfoMessage("invalid sensor\n");
                 }
             }
             else
@@ -545,20 +478,17 @@ void cmd_callback(GtkWidget *widget,
             if (lenCmd_String > strlen("freq"))
             {
                 int freq = atoi(str[2]);
-                printf("%s %d\n", str[2], freq);
                 if (!strcmp(str[1], "adc"))
                 {
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
-                    printf("freq adc\n");
                 }
                 else if (!strcmp(str[1], "tmps"))
                 {
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
-                    printf("freq tmps\n");
                 }
             }
             else
@@ -579,11 +509,10 @@ void cmd_callback(GtkWidget *widget,
                 printf("enable adc\n");
                 Clnt_Data.param[0] = value;
                 command_handler(CMD_LED);
-                printf("led value is written %d\n", Clnt_Data.param[0]);
             }
             else
             {
-                printf("invalid sensor\n");
+                SetInfoMessage("invalid sensor\n");
             }
         }
         else
