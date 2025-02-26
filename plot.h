@@ -19,12 +19,8 @@ double valTMPSData[N_DATA];
 #define CMD_LEN 64
 char Cmd_String[CMD_LEN];
 char Server_Name[STR_MAX];
-char settext1[STR_MAX];
-char settext2[STR_MAX];
 
 GtkTextBuffer *st_buf;
-volatile int Do_Data_Transfer;
-int Per_Thr_Count;
 
 SlopeItem *adcSeries, *tmpsSeries;
 SlopeScale *scale1;

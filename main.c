@@ -31,7 +31,6 @@ int main(int argc, char *argv[])
 
   // tcp code starts here
   Server_Connected = 0;
-  Do_Data_Transfer = 0;
   
   pthread_mutex_init(&ui_mutex,NULL);
 

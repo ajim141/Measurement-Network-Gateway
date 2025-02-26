@@ -43,7 +43,6 @@ void command_handler(int command)
 
     case CMD_DISCONN:
         ClientDisconnect();
-        Do_Data_Transfer = 0;
 
         SetInfoMessage("+++ connection closed.");
 

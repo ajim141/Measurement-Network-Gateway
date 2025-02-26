@@ -2,12 +2,9 @@
 
 static int printDataIndexADC = 1;
 static int printDataIndexTMPS = 1;
-static int iteration = 1;
-volatile static int command;
+static int iterator = 0;
 int start_stop = 0;
 int clear_screen = 0;
-char *str = NULL;
-static int iterator = 0;
 
 void Plot_Init()
 {
@@ -99,7 +96,7 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
             timeTMPSData[k] = timeTMPSData[k + 1];
             timeTMPSData[N_DATA - 1] = timeTMPS;
 
-            iterator = N_DATA;
+            iterator++;
         }
     }
     else if (iterator < N_DATA - 1)
@@ -281,12 +278,11 @@ gboolean PeriodicThread(int *is_connected)
                                 {
                                     timeTMPS = timeADC;
                                 }
-                                if (iteration % 50 == 0)
+                                if (iterator % 50 == 0)
                                 {
                                     PrintText(sbuf1, LOG_TEXT, ADC);
                                     printDataIndexADC++;
                                 }
-                                iteration++;
                             }
                             else if (Meas_Data.sid[k] == TMPS_SENSOR_ID)
                             {
@@ -309,7 +305,7 @@ gboolean PeriodicThread(int *is_connected)
     return TRUE;
 }
 
-void cmd_callback(GtkWidget *widget,GtkWidget *entry)
+void cmd_callback(GtkWidget *widget, GtkWidget *entry)
 {
     const gchar *entry_text;
     entry_text = gtk_entry_get_text(GTK_ENTRY(entry));
@@ -321,7 +317,7 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
     pthread_mutex_lock(&ui_mutex);
 
     // for a command with space
-    char *str[128];
+    char *str[32];
     char *temp;
     temp = strtok(Cmd_String, " ");
     str[0] = temp;
@@ -386,7 +382,7 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
 
     // start the measurement
     else if (!strncmp(Cmd_String, "start", 5))
-    { 
+    {
         if (Server_Connected == 1)
         {
             command_handler(CMD_SEND);
@@ -487,7 +483,7 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
-                    sprintf(buf,"ADC Measurement Sampling_Freq = Base_Freq * %d", freq );
+                    sprintf(buf, "ADC Measurement Sampling_Freq = Base_Freq * %d", freq);
                     PrintText(buf, -1, ADC);
                 }
                 else if (!strcmp(str[1], "tmps"))
@@ -495,7 +491,7 @@ void cmd_callback(GtkWidget *widget,GtkWidget *entry)
                     Clnt_Data.param[0] = TMPS_SENSOR_ID;
                     Clnt_Data.param[1] = freq;
                     command_handler(CMD_FRQ_CHANGE);
-                    sprintf(buf,"TMPS Measurement Sampling_Freq = Base_Freq * %d", freq );
+                    sprintf(buf, "TMPS Measurement Sampling_Freq = Base_Freq * %d", freq);
                     PrintText(buf, -1, ADC);
                 }
             }
