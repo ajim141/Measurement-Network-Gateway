@@ -3,8 +3,11 @@
 static int printDataIndexADC = 1;
 static int printDataIndexTMPS = 1;
 static int iterator = 0;
+static int iteration = 1;
 int start_stop = 0;
 int clear_screen = 0;
+static int print = 0;
+static int autoscroll = 0;
 
 void Plot_Init()
 {
@@ -96,7 +99,7 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
             timeTMPSData[k] = timeTMPSData[k + 1];
             timeTMPSData[N_DATA - 1] = timeTMPS;
 
-            iterator++;
+            iterator = N_DATA;
         }
     }
     else if (iterator < N_DATA - 1)
@@ -271,28 +274,39 @@ gboolean PeriodicThread(int *is_connected)
                         {
                             if (Meas_Data.sid[k] == ADC1_SENSOR_ID)
                             {
-                                sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
                                 adc_new = Meas_Data.sval[k] / 100.0; // ADC
                                 timeADC = Meas_Data.stime[k] / 1000.0;
                                 if (sensor_status[TMPS_SENSOR_ID] == ACTIVE)
                                 {
                                     timeTMPS = timeADC;
                                 }
-                                if (iterator % 50 == 0)
+                                if (iteration % 50 == 0)
                                 {
-                                    PrintText(sbuf1, LOG_TEXT, ADC);
-                                    printDataIndexADC++;
+                                    if (print == 1)
+                                    {
+                                        sprintf(sbuf1, " %d: adc time(ms) = %.3f value = %1.2f\n", printDataIndexADC, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 100.0);
+                                        PrintText(sbuf1, LOG_TEXT, ADC);
+                                        printDataIndexADC++;
+                                    }
                                 }
+                                iteration++;
                             }
                             else if (Meas_Data.sid[k] == TMPS_SENSOR_ID)
                             {
-                                sprintf(sbuf2, " %d: tmps time(ms) = %.3f  value = %1.2f\n", printDataIndexTMPS, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 1000.0);
+
                                 tmps_new = Meas_Data.sval[k] / 1000.0; // RTC
                                 timeTMPS = Meas_Data.stime[k] / 1000.0;
-                                PrintText(sbuf2, LOG_TEXT, TMPS);
-                                printDataIndexTMPS++;
+                                if (print == 1)
+                                {
+                                    sprintf(sbuf2, " %d: tmps time(ms) = %.3f  value = %1.2f\n", printDataIndexTMPS, Meas_Data.stime[k] / 1000.0, Meas_Data.sval[k] / 1000.0);
+                                    PrintText(sbuf2, LOG_TEXT, TMPS);
+                                    printDataIndexTMPS++;
+                                }
                             }
-                            AutoScroll();
+                            if (print == 1 && autoscroll == 1)
+                            {
+                                AutoScroll();
+                            }
                             Plot_Update(adc_new, tmps_new, timeADC, timeTMPS);
                         }
                     }
@@ -338,7 +352,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
         {
             if (lenCmd_String == 4)
             {
-                strcpy(Server_Name, "172.20.48.210"); // local server // later change it to actual server address
+                strcpy(Server_Name, "172.20.48.229"); // local server // later change it to actual server address
             }
             else if (lenCmd_String > 11)
             {
@@ -516,6 +530,54 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
             else
             {
                 SetInfoMessage("invalid sensor\n");
+            }
+        }
+        else
+        {
+            SetInfoMessage("*** server not connected");
+        }
+    }
+
+    // enable particular sensor
+    else if (!strcmp(str[0], "scroll"))
+    {
+        if (Server_Connected == 1)
+        {
+            if (!strcmp(str[1], "on"))
+            {
+                autoscroll = 1;
+            }
+            else if (!strcmp(str[1], "off"))
+            {
+                autoscroll = 0;
+            }
+            else
+            {
+                SetInfoMessage("invalid command\n");
+            }
+        }
+        else
+        {
+            SetInfoMessage("*** server not connected");
+        }
+    }
+
+    // enable particular sensor
+    else if (!strcmp(str[0], "print"))
+    {
+        if (Server_Connected == 1)
+        {
+            if (!strcmp(str[1], "on"))
+            {
+                print = 1;
+            }
+            else if (!strcmp(str[1], "off"))
+            {
+                print = 0;
+            }
+            else
+            {
+                SetInfoMessage("invalid command\n");
             }
         }
         else
