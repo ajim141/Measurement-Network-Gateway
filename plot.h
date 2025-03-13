@@ -37,9 +37,9 @@ GtkAdjustment *vadj1, *vadj2;
 Srv_Send_struct Meas_Data;
 Clnt_Send_struct Clnt_Data;
 
-static int sensor_status[TOTAL_SENSORS];
+static uint32_t sensor_status[TOTAL_SENSORS];
 
-extern int clear_screen;
+extern uint32_t clear_screen;
 
 // updated as per harsh's server
 #define NOSENSOR 0
@@ -76,15 +76,15 @@ extern int clear_screen;
 #define MSGTYP_ERR 0X13
 
 // defined by AJIM
-static int sensor = NOSENSOR; // all sensors are disabled
+static uint32_t sensor = NOSENSOR; // all sensors are disabled
 
 void Plot_Init();
 
 void Plot_Update(double_t y0_new, double_t y1_new, double_t timeADC, double_t timeTMPS);
 
-void PrintText(char *msg, int textStyle, int sensorType);
+void PrintText(char *msg, uint32_t textStyle, uint32_t sensorType);
 
-gboolean PeriodicThread(int *is_connected);
+gboolean PeriodicThread(uint32_t *is_connected);
 
 void cmd_callback(GtkWidget *widget, GtkWidget *entry);
 
@@ -96,6 +96,6 @@ void Connect_to_Server(char *Cmd_String);
 
 void SetInfoMessage(char *warningMessage);
 
-void graph_selection(int sensor_status[], double timeADC, double timeTMPS);
+void graph_selection(uint32_t sensor_status[], double timeADC, double timeTMPS);
 
 #endif // PLOT_H_

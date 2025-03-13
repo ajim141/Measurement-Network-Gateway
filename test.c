@@ -21,7 +21,7 @@ void *background_task(gpointer data) {
     return NULL;
 }
 
-int main(int argc, char *argv[]) {
+uint32_t main(uint32_t argc, char *argv[]) {
     GtkWidget *window;
     GtkWidget *label;
     GtkWidget *button;

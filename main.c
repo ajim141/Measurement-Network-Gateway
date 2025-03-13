@@ -1,7 +1,7 @@
 /*
 ** ============================================================================
 ** Name        : mnggui.c
-** Author      : Kai Mueller
+** Author      : Ajim Tamboli, Jemish Kaklotar
 ** Version     :
 ** Copyright   : K. Mueller, 20-SEP-2022
 ** Description : Measurement Network Measurement Gateway GUI Template
@@ -12,7 +12,7 @@
 #include "main.h"
 
 
-int main(int argc, char *argv[])
+uint32_t main(uint32_t argc, char *argv[])
 {
  
   gtk_init(&argc, &argv);
@@ -34,8 +34,7 @@ int main(int argc, char *argv[])
   
   pthread_mutex_init(&ui_mutex,NULL);
 
-  // g_timeout_add(500, (GSourceFunc)PeriodicThread, (gpointer)&Server_Connected);
-  GThread *thread = g_thread_new("thread", (GThreadFunc) PeriodicThread, (gpointer)&Server_Connected);
+  GThread *thread = g_thread_new("periodicThread", (GThreadFunc) PeriodicThread, (gpointer)&Server_Connected);
   
   // // tcp code ends here
   if(thread == NULL){
@@ -48,8 +47,6 @@ int main(int argc, char *argv[])
 
   gtk_widget_show_all(window);
   gtk_main();
-
-  
 
   g_thread_join(thread);
   ClientDisconnect();

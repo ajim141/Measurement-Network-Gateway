@@ -1,2 +1,14 @@
 1. client fail to write
 2. conn should be with strnlen
+
+// changes required now
+1. change the includes in tcpmessage
+2. remove the help print
+3. change the data types to uint32_t in all code
+4. remove the g_timeout_add comment code
+5. change the name to periodic thread
+6. remove the file menu
+8. change the author
+9. scount has been removed from the structure  
+
+// all the above changes have been done

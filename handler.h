@@ -5,6 +5,6 @@
 #define ADC 0
 #define TMPS 1
 
-void command_handler(int command);
+void command_handler(uint32_t command);
 
 #endif

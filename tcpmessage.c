@@ -1,22 +1,10 @@
-#include <gtk/gtk.h>
-#include <math.h>
-#include <string.h>
-#include <slope/slope.h>
-#include <signal.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
-#include <fcntl.h>	// for open
-#include <unistd.h> // for close
-#include <pthread.h>
-#include <time.h>
-#include "tcpmessage.h"
+#include "main.h"
 
-int ClientConnect(char *srvname)
+uint32_t ClientConnect(char *srvname)
 {
 	struct sockaddr_in serverAddr;
 	socklen_t addr_size;
-	int rc;
+	uint32_t rc;
 
 	// Create the socket.
 	clientSocket = socket(AF_INET, SOCK_STREAM, 0);

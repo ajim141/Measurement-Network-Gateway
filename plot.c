@@ -1,13 +1,13 @@
 #include "main.h"
 
-static int printDataIndexADC = 1;
-static int printDataIndexTMPS = 1;
-static int iterator = 0;
-static int iteration = 1;
-int start_stop = 0;
-int clear_screen = 0;
-static int print = 0;
-static int autoscroll = 0;
+static uint32_t printDataIndexADC = 1;
+static uint32_t printDataIndexTMPS = 1;
+static uint32_t iterator = 0;
+static uint32_t iteration = 1;
+uint32_t start_stop = 0;
+uint32_t clear_screen = 0;
+static uint32_t print = 0;
+static uint32_t autoscroll = 0;
 
 void Plot_Init()
 {
@@ -36,11 +36,11 @@ void AutoScroll()
 
 void Print_Received_Data(Srv_Send_struct *Meas_Data)
 {
-    int i;
+    uint32_t i;
     for (i = 0; i < Meas_Data->nsamples; i++)
     {
-        printf("msg: %d samples:%d scnt: %d sid: %d time: %1.3f value:%1.2f \n",
-               Meas_Data->msg_type, Meas_Data->nsamples, Meas_Data->scount, Meas_Data->sid[i], (Meas_Data->stime[i]) / 1000.0, Meas_Data->sval[i] / 100.0);
+        printf("msg: %d samples:%d sid: %d time: %1.3f value:%1.2f \n",
+               Meas_Data->msg_type, Meas_Data->nsamples, Meas_Data->sid[i], (Meas_Data->stime[i]) / 1000.0, Meas_Data->sval[i] / 100.0);
     }
 }
 
@@ -53,7 +53,7 @@ void Connect_to_Server(char *Cmd_String)
 {
 }
 
-void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
+void graph_selection(uint32_t sensor_status[], double timeADC, double timeTMPS)
 {
     double time;
     if (sensor_status[ADC1_SENSOR_ID] == ACTIVE)
@@ -82,7 +82,7 @@ void graph_selection(int sensor_status[], double timeADC, double timeTMPS)
 
 void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t timeTMPS)
 {
-    int k;
+    uint32_t k;
     if (iterator >= N_DATA - 1)
     {
         for (k = 0; k < N_DATA - 1; k++)
@@ -115,7 +115,7 @@ void Plot_Update(double_t adc_new, double_t tmps_new, double_t timeADC, double_t
     graph_selection(sensor_status, timeADC, timeTMPS);
 }
 
-void PrintText(char *msg, int textStyle, int sensorType)
+void PrintText(char *msg, uint32_t textStyle, uint32_t sensorType)
 {
     GtkTextIter istart, iend;
     switch (textStyle)
@@ -220,13 +220,13 @@ void PrintText(char *msg, int textStyle, int sensorType)
     }
 }
 
-gboolean PeriodicThread(int *is_connected)
+gboolean PeriodicThread(uint32_t *is_connected)
 {
-    int n_read = 0;
-    int k = 0;
+    uint32_t n_read = 0;
+    uint32_t k = 0;
     double_t adc_new = 0;
     double_t tmps_new = 0;
-    int cnt = 0;
+    uint32_t cnt = 0;
 
     // initialize the client data
     Clnt_Data.cmd = CMD_SEND;
@@ -326,7 +326,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
     strncpy(Cmd_String, entry_text, CMD_LEN);
     Cmd_String[CMD_LEN - 1] = '\0';
     gtk_entry_set_text(GTK_ENTRY(entry), "");
-    int lenCmd_String = strlen(Cmd_String);
+    uint32_t lenCmd_String = strlen(Cmd_String);
 
     pthread_mutex_lock(&ui_mutex);
 
@@ -336,7 +336,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
     temp = strtok(Cmd_String, " ");
     str[0] = temp;
 
-    int k = 1;
+    uint32_t k = 1;
     while (temp)
     {
         temp = strtok(NULL, " \r\n");
@@ -347,7 +347,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
     // connect to the server
     if (!strncmp(Cmd_String, "conn", 4))
     {
-        int rc;
+        uint32_t rc;
         if (Server_Connected == 0)
         {
             if (lenCmd_String == 4)
@@ -491,7 +491,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
         {
             if (lenCmd_String > strlen("freq"))
             {
-                int freq = atoi(str[2]);
+                uint32_t freq = atoi(str[2]);
                 if (!strcmp(str[1], "adc"))
                 {
                     Clnt_Data.param[0] = ADC1_SENSOR_ID;
@@ -523,7 +523,7 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
         {
             if (lenCmd_String > strlen("led"))
             {
-                int value = atoi(str[1]);
+                uint32_t value = atoi(str[1]);
                 Clnt_Data.param[0] = value;
                 command_handler(CMD_LED);
             }
@@ -607,19 +607,6 @@ void cmd_callback(GtkWidget *widget, GtkWidget *entry)
         command_handler(CMD_SHUTDOWN);
         printf("exit\n");
         exit(1);
-    }
-
-    // exit the program
-    else if (!strncmp(Cmd_String, "help", 4))
-    {
-        PrintText("Help\n", BOLD_BLUE, ADC);                                                // clear the text window
-        PrintText("start - start the measurement\n", LOG_TEXT, ADC);                        // clear the text window
-        PrintText("stop - stop the measurement\n", LOG_TEXT, ADC);                          // clear the text window
-        PrintText("freq adc/tmps 2 - change the freq of the adc or tmps\n", LOG_TEXT, ADC); // clear the text window
-        PrintText("enable adc/tmps - enable adc or tmps sensor\n", LOG_TEXT, ADC);          // clear the text window
-        PrintText("disable adc/tmps - disable adc or tmps sensor\n", LOG_TEXT, ADC);        // clear the text window
-        PrintText("clear - clear the text window and graph\n", LOG_TEXT, ADC);              // clear the text window
-        PrintText("exit - exit the program\n", LOG_TEXT, ADC);                              // exit the program
     }
 
     // invalid command

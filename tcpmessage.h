@@ -19,8 +19,8 @@
 #define PORT 50012  // change the port number later
 #define MAX_SAMPLES 100 
 
-int clientSocket;
-volatile int Server_Connected;
+uint32_t clientSocket;
+volatile uint32_t Server_Connected;
 
 // message types
 #define MSGTYP_DATA         0X11
@@ -30,7 +30,6 @@ volatile int Server_Connected;
 typedef struct {
 	uint32_t msg_type;
 	uint32_t nsamples;
-	uint32_t scount;
     uint32_t sid[MAX_SAMPLES];
 	uint32_t stime[MAX_SAMPLES];
 	uint32_t sval[MAX_SAMPLES];
@@ -38,11 +37,11 @@ typedef struct {
 
 #define MAX_PARAMS  3
 typedef struct {
-	unsigned int cmd;
-	unsigned int param[MAX_PARAMS];
+	unsigned uint32_t cmd;
+	unsigned uint32_t param[MAX_PARAMS];
 } Clnt_Send_struct;
 
-int ClientConnect(char *srvname);
+uint32_t ClientConnect(char *srvname);
 void ClientDisconnect();
 
 #endif /* TCPMESSAGE_H_ */

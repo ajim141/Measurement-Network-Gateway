@@ -20,7 +20,7 @@
 
 pthread_mutex_t ui_mutex;
 
-extern int start_stop;
+extern uint32_t start_stop;
 
 struct timespec req, rem;
 
